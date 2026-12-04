@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marché Kromede</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --nuit: #13122a;
+  --surface: #1d1c36;
+  --surface-2: #252447;
+  --surface-3: #2f2e57;
+  --ligne: #36355f;
+  --ligne-douce: #29284d;
+  --texte: #ebe8f7;
+  --texte-2: #aaa6c9;
+  --texte-3: #8783ad;
+  --kinah: #ecc873;
+  --kinah-trait: #c09036;
+  --annonces: #9887ef;
+  --moins: #4a9cf0;
+  --plus: #eb6263;
+  --zero: #3c3b62;
+  --bon: #0aac23;
+  --attention: #fbb315;
+  --cher: #f18a59;
+  --critique: #dc3c3d;
+  --focus: #c3bcff;
+  --cond: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --corps: "Barlow", system-ui, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--nuit); color: var(--texte); }
+body { font: 15px/1.45 var(--corps); font-variant-numeric: tabular-nums; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+[hidden] { display: none !important; }
+a { color: var(--focus); }
+
+.app { max-width: 1640px; margin: 0 auto; padding: 18px 28px 40px; }
+
+/* En-tête */
+.tete { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  padding-bottom: 14px; border-bottom: 1px solid var(--ligne); }
+.tete h1 { font: 700 40px/1 var(--cond); letter-spacing: .01em; margin: 0; }
+.tete .sous { display: flex; align-items: center; gap: 10px; margin-top: 6px; color: var(--texte-2); }
+.tete select { background: var(--surface); border: 1px solid var(--ligne); border-radius: 6px; padding: 3px 8px; max-width: 260px; }
+.fraicheur { display: flex; align-items: center; gap: 14px; color: var(--texte-2); flex-wrap: wrap; }
+.fraicheur strong { color: var(--texte); font-weight: 500; }
+.pastille { width: 8px; height: 8px; border-radius: 50%; background: var(--bon); display: inline-block; margin-right: 6px; vertical-align: 1px; }
+.pastille.vieux { background: var(--attention); }
+.pastille.ko { background: var(--critique); }
+.bouton { background: var(--surface-2); border: 1px solid var(--ligne); border-radius: 7px; padding: 6px 14px; cursor: pointer; }
+.bouton:hover { background: var(--surface-3); }
+.bouton.principal { background: var(--kinah-trait); border-color: var(--kinah-trait); color: #1a1405; font-weight: 600; }
+.bouton.principal:hover { background: #d1a043; }
+.bouton:disabled { opacity: .5; cursor: default; }
+
+.bandeau { margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; background: #3a2a1f; border: 1px solid #6b4a2e; color: #ffd9bf; }
+.bandeau.erreur { background: #3a1f26; border-color: #6e2e3a; color: #ffd0d6; }
+
+/* Onglets */
+.onglets { display: flex; gap: 26px; margin: 16px 0 14px; border-bottom: 1px solid var(--ligne-douce); }
+.onglets button { background: none; border: 0; padding: 8px 0 10px; color: var(--texte-2); cursor: pointer;
+  font: 600 18px/1 var(--cond); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.onglets button[aria-selected="true"] { color: var(--texte); border-bottom-color: var(--kinah); }
+.onglets .nb { font: 500 14px var(--corps); color: var(--texte-3); margin-left: 4px; }
+
+.corps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.corps.avec-fiche { grid-template-columns: minmax(0, 1fr) 460px; }
+
+/* Barre de filtres */
+.filtres { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.filtres input[type="search"] { flex: 1 1 260px; max-width: 420px; background: var(--surface); border: 1px solid var(--ligne);
+  border-radius: 8px; padding: 8px 12px; }
+.filtres select { background: var(--surface); border: 1px solid var(--ligne); border-radius: 8px; padding: 8px 10px; }
+.filtres .compte { color: var(--texte-3); margin-left: auto; }
+
+/* Tableaux */
+.tableau { width: 100%; border-collapse: collapse; }
+.tableau th { position: sticky; top: 0; z-index: 1; background: var(--nuit); text-align: left; font-weight: 500;
+  color: var(--texte-3); padding: 8px 10px; border-bottom: 1px solid var(--ligne); white-space: nowrap; font-size: 13.5px; }
+.tableau td { padding: 7px 10px; border-bottom: 1px solid var(--ligne-douce); vertical-align: middle; }
+.tableau tr[data-ouvrir] { cursor: pointer; }
+.tableau tr[data-ouvrir]:hover td { background: var(--surface); }
+.tableau tr.choisi td { background: var(--surface-2); }
+.tableau .num { text-align: right; white-space: nowrap; }
+.tableau .prix { color: var(--kinah); font-weight: 600; }
+.tableau .sec { color: var(--texte-2); }
+.nom { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.nom .txt { min-width: 0; }
+.nom .n { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 380px; }
+.nom .c { display: block; color: var(--texte-3); font-size: 12.5px; }
+.ico { width: 34px; height: 34px; border-radius: 7px; flex: none; border: 1px solid var(--rarete, var(--ligne)); background: var(--surface-2) center/cover; }
+.ico.lettre { display: grid; place-items: center; font: 600 15px var(--cond); color: var(--texte-2); }
+.etoile { background: none; border: 0; cursor: pointer; font-size: 18px; line-height: 1; color: var(--texte-3); padding: 4px; }
+.etoile[aria-pressed="true"] { color: var(--kinah); }
+.etoile:hover { color: var(--kinah); }
+.cible-ok td { background: rgba(10, 172, 35, .07); }
+
+/* Badges de statut : icône + libellé, jamais la couleur seule */
+.statut { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 6px; border-radius: 999px; white-space: nowrap;
+  font-size: 13px; background: var(--surface-2); color: var(--texte); }
+.statut svg { width: 14px; height: 14px; flex: none; }
+.statut.bon svg, .statut.cible svg { color: var(--bon); }
+.statut.cher svg { color: var(--cher); }
+.statut.normal svg { color: var(--texte-2); }
+.statut.inconnu, .statut.vide { color: var(--texte-2); }
+.statut.inconnu svg, .statut.vide svg { color: var(--texte-3); }
+
+.vide-etat { padding: 48px 20px; text-align: center; color: var(--texte-2); max-width: 520px; margin: 0 auto; }
+.vide-etat h2 { font: 600 22px var(--cond); color: var(--texte); margin: 0 0 6px; }
+
+.section-titre { font: 600 20px var(--cond); margin: 22px 0 4px; }
+.section-titre:first-child { margin-top: 4px; }
+.note { color: var(--texte-2); margin: 0 0 10px; max-width: 76ch; }
+.options-alertes { display: flex; gap: 18px; flex-wrap: wrap; color: var(--texte-2); margin-top: 16px; font-size: 14px; }
+.options-alertes label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+
+/* Fiche item */
+.fiche { position: sticky; top: 14px; max-height: calc(100vh - 28px); overflow-y: auto; background: var(--surface);
+  border: 1px solid var(--ligne); border-radius: 12px; padding: 18px 20px 22px; }
+.fiche-haut { display: flex; gap: 12px; align-items: flex-start; }
+.fiche-haut .ico { width: 52px; height: 52px; border-radius: 10px; }
+.fiche-haut h2 { font: 600 23px/1.15 var(--cond); margin: 0; }
+.fiche-haut .c { color: var(--texte-3); font-size: 13.5px; margin-top: 3px; }
+.fiche-haut .actions { margin-left: auto; display: flex; gap: 6px; flex: none; }
+.fermer { background: none; border: 0; color: var(--texte-2); font-size: 22px; line-height: 1; cursor: pointer; padding: 2px 6px; }
+.gros-prix { margin: 18px 0 2px; display: flex; align-items: baseline; gap: 10px; }
+.gros-prix .v { font: 700 50px/1 var(--cond); color: var(--kinah); letter-spacing: .005em; }
+.gros-prix .u { color: var(--texte-2); font-size: 16px; }
+.meta { color: var(--texte-2); font-size: 14px; }
+.verdict { margin: 16px 0 6px; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); border-left: 3px solid var(--texte-3); }
+.verdict.bon, .verdict.cible { border-left-color: var(--bon); }
+.verdict.cher { border-left-color: var(--cher); }
+.verdict .t { display: flex; align-items: center; gap: 8px; font: 600 18px var(--cond); }
+.verdict .t svg { width: 18px; height: 18px; }
+.verdict.bon .t svg, .verdict.cible .t svg { color: var(--bon); }
+.verdict.cher .t svg { color: var(--cher); }
+.verdict ul { margin: 8px 0 0; padding-left: 18px; color: var(--texte-2); font-size: 14px; }
+.verdict li + li { margin-top: 3px; }
+.chiffres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--ligne-douce);
+  border-radius: 10px; overflow: hidden; margin: 14px 0 4px; }
+.chiffres > div { background: var(--surface); padding: 9px 12px; }
+.chiffres .l { color: var(--texte-3); font-size: 12.5px; }
+.chiffres .v { font: 600 18px var(--cond); }
+.bloc-titre { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 20px 0 6px; }
+.bloc-titre h3 { font: 600 17px var(--cond); margin: 0; }
+.plages { display: flex; gap: 4px; }
+.plages button { background: none; border: 1px solid var(--ligne); border-radius: 6px; padding: 1px 9px; color: var(--texte-2); cursor: pointer; font-size: 13px; }
+.plages button[aria-pressed="true"] { background: var(--surface-3); color: var(--texte); }
+.graph { width: 100%; position: relative; }
+.graph svg { display: block; width: 100%; overflow: visible; }
+.graph .axe text { fill: var(--texte-3); font-size: 11px; font-family: var(--corps); }
+.graph .grille line { stroke: var(--ligne-douce); stroke-width: 1; }
+.graph .base { stroke: var(--ligne); stroke-width: 1; }
+.vide-graph { color: var(--texte-3); font-size: 14px; margin: 6px 0; }
+.cle { display: flex; gap: 14px; color: var(--texte-2); font-size: 12.5px; margin-top: 4px; }
+.cle span { display: inline-flex; align-items: center; gap: 5px; }
+.cle i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.resume-moment { color: var(--texte); font-size: 14.5px; margin: 2px 0 8px; }
+.form-cible { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.form-cible input { width: 150px; background: var(--nuit); border: 1px solid var(--ligne); border-radius: 7px; padding: 6px 10px; text-align: right; }
+.liens-ext { display: flex; flex-direction: column; gap: 6px; margin-top: 20px; font-size: 14px; }
+.fiche-haut .en { color: var(--texte-3); }
+.pied { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--ligne-douce); color: var(--texte-3); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.pied a { color: var(--texte-2); }
+.sauvegarde { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; color: var(--texte-3); font-size: 13.5px; }
+.sauvegarde .bouton { padding: 4px 10px; font-size: 13.5px; }
+
+.bulle { position: fixed; z-index: 50; pointer-events: none; background: #0d0c1f; border: 1px solid var(--ligne);
+  border-radius: 8px; padding: 7px 10px; font-size: 13px; line-height: 1.35; max-width: 260px; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+.bulle b { color: var(--kinah); font-weight: 600; }
+
+.toasts { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 60; }
+.toast { background: var(--surface-2); border: 1px solid var(--ligne); border-left: 3px solid var(--bon); border-radius: 8px;
+  padding: 10px 14px; max-width: 340px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.toast b { color: var(--kinah); }
+
+.chargement { color: var(--texte-2); padding: 30px 0; }
+.fond-fiche { display: none; }
+
+@media (max-width: 1150px) {
+  .corps.avec-fiche { grid-template-columns: minmax(0, 1fr); }
+  .fiche { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100vw); max-height: none; border-radius: 0; z-index: 40; }
+  .fond-fiche { display: block; position: fixed; inset: 0; background: rgba(5, 4, 15, .55); z-index: 39; }
+  .col-moins { display: none; }
+}
+@media (max-width: 700px) {
+  .app { padding: 12px 14px 30px; }
+  .tete h1 { font-size: 32px; }
+  .col-option { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toast { animation: entree .25s ease-out; }
+  @keyframes entree { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="tete">
+    <div>
+      <h1 id="titre-serveur">Kromede</h1>
+      <div class="sous">
+        <span id="sous-titre">Marché</span>
+        <label class="col-option"><span class="sr" hidden>Serveur</span><select id="choix-serveur" aria-label="Changer de serveur"></select></label>
+      </div>
+    </div>
+    <div class="fraicheur">
+      <span><span class="pastille" id="pastille"></span><span id="releve">Connexion…</span></span>
+      <span id="prochaine"></span>
+      <button class="bouton" id="actualiser" type="button">Actualiser</button>
+    </div>
+  </header>
+  <div id="bandeau" class="bandeau" hidden></div>
+  <nav class="onglets" role="tablist" aria-label="Vues">
+    <button role="tab" data-vue="liste" aria-selected="false">Ma liste<span class="nb" id="nb-liste"></span></button>
+    <button role="tab" data-vue="marche" aria-selected="false">Tout le marché<span class="nb" id="nb-marche"></span></button>
+    <button role="tab" data-vue="affaires" aria-selected="false">Bonnes affaires<span class="nb" id="nb-affaires"></span></button>
+  </nav>
+  <div class="corps" id="corps">
+    <main id="vue"><p class="chargement">Chargement du marché…</p></main>
+    <aside class="fiche" id="fiche" hidden aria-label="Détail de l'item"></aside>
+  </div>
+  <footer class="pied">
+    <span>Prix : <a href="https://aion2.exchange" target="_blank" rel="noopener">aion2.exchange</a> (relevés publics du marché).</span>
+    <span>Noms français : <a href="https://metabot.gg/fr_FR/aion-2/items" target="_blank" rel="noopener">MetaBot.GG</a>.</span>
+    <span>Projet de fans, sans lien avec NCSOFT.</span>
+  </footer>
+</div>
+<div class="fond-fiche" id="fond-fiche" hidden></div>
+<div class="bulle" id="bulle" role="tooltip" hidden></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+/* ───────────── Outils ───────────── */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (v) => (v === null || v === undefined || v === '' || !isFinite(+v)) ? null : +v;
+const NB = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+const kinah = (v) => v == null || !isFinite(v) ? '—' : NB.format(Math.round(v));
+function compact(v) {
+  if (v == null || !isFinite(v)) return '—';
+  const a = Math.abs(v), f = (x, d) => x.toLocaleString('fr-FR', { maximumFractionDigits: d });
+  if (a >= 1e9) return f(v / 1e9, 1) + ' Md';
+  if (a >= 1e6) return f(v / 1e6, a >= 1e7 ? 1 : 2) + ' M';
+  if (a >= 1e4) return f(v / 1e3, 0) + ' k';
+  return NB.format(Math.round(v));
+}
+function pct(x, d = 0) {
+  if (x == null || !isFinite(x)) return '—';
+  const t = Math.abs(x * 100).toLocaleString('fr-FR', { maximumFractionDigits: d, minimumFractionDigits: d });
+  if (/^0(,0+)?$/.test(t)) return '0 %';
+  return (x > 0 ? '+' : '−') + t + ' %';
+}
+function ilYa(t) {
+  if (!t) return '—';
+  const s = (Date.now() - t) / 1000;
+  if (s < 90) return "à l'instant";
+  const m = Math.round(s / 60);
+  if (m < 60) return `il y a ${m} min`;
+  const h = Math.floor(m / 60);
+  if (h < 48) return `il y a ${h} h` + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
+  return `il y a ${Math.round(h / 24)} j`;
+}
+const sansAccents = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const JOURS = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
+const JOURS_LONGS = ['le lundi', 'le mardi', 'le mercredi', 'le jeudi', 'le vendredi', 'le samedi', 'le dimanche'];
+const fmtDate = (t, opts) => new Date(t).toLocaleString('fr-FR', opts);
+const FACTIONS = { asmodian: 'Asmodiens', asmodians: 'Asmodiens', elyos: 'Élyséens' };
+const faction = (f) => FACTIONS[String(f || '').toLowerCase()] || f || '';
+function quant(trie, q) {
+  if (!trie.length) return null;
+  const i = (trie.length - 1) * q, a = Math.floor(i), b = Math.ceil(i);
+  return trie[a] + (trie[b] - trie[a]) * (i - a);
+}
+
+const ICONES_STATUT = {
+  bon: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.6 8.3l2.2 2.2 4.6-4.8" fill="none" stroke="#10101f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  cible: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><circle cx="8" cy="8" r="3.6" fill="none" stroke="#10101f" stroke-width="1.6"/><circle cx="8" cy="8" r="1.2" fill="#10101f"/></svg>',
+  cher: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2L15.2 14H.8z" fill="currentColor"/><path d="M8 5.6v4.2" stroke="#10101f" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11.9" r="1" fill="#10101f"/></svg>',
+  normal: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  inconnu: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.4 2.2"/></svg>',
+  vide: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 12L12 4" stroke="currentColor" stroke-width="1.6"/></svg>',
+};
+const LIBELLES_COURTS = { bon: 'Bon prix', cible: 'Cible atteinte', cher: 'Cher', normal: 'Normal', inconnu: 'À voir', vide: 'Aucune annonce' };
+const badge = (statut) => `<span class="statut ${statut}">${ICONES_STATUT[statut] || ''}${LIBELLES_COURTS[statut] || ''}</span>`;
+
+/* ───────────── État (personnel : gardé dans ce navigateur) ───────────── */
+const S = {
+  serveurs: [], serveurId: null, items: [], parCle: new Map(), capture: null, genere: null,
+  erreur: null, vue: null, selection: null, plage: 30,
+  histo: new Map(), icones: null,
+  filtre: { q: '', section: '', tri: 'nom' },
+  prochaine: 0, chargeEnCours: false,
+  etat: null,
+};
+const ETAT_DEFAUT = () => ({ v: 1, serveurId: null, favoris: {}, notifie: {}, options: { notif: true, son: true }, vue: null });
+const RAFRAICHIR_MS = 5 * 60 * 1000;   // la page relit les données toutes les 5 min (le site est mis à jour toutes les 30 min)
+const CLE_STOCKAGE = 'marche-aion2-etat';
+
+function chargerEtat() {
+  let doc = null;
+  try { doc = JSON.parse(localStorage.getItem(CLE_STOCKAGE) || 'null'); } catch (e) { doc = null; }
+  S.etat = Object.assign(ETAT_DEFAUT(), doc || {});
+  S.etat.favoris = S.etat.favoris || {};
+  S.etat.notifie = S.etat.notifie || {};
+  S.etat.options = Object.assign({ notif: true, son: true }, S.etat.options || {});
+}
+let minuteurSauve = null;
+function sauver() {
+  clearTimeout(minuteurSauve);
+  minuteurSauve = setTimeout(() => {
+    try { localStorage.setItem(CLE_STOCKAGE, JSON.stringify(S.etat)); } catch (e) { /* navigation privée ou stockage plein */ }
+  }, 200);
+}
+
+/* ───────────── Traductions des catégories ───────────── */
+const SECTIONS_FR = {
+  'Weapons': 'Armes', 'Armor': 'Armures', 'Accessories': 'Accessoires', 'Consumables & collectibles': 'Consommables et collection',
+  'Skins': 'Apparences', 'Materials': 'Matériaux', 'Other': 'Autres',
+};
+const CATEGORIES_FR = {
+  'Greatswords': 'Espadons', 'Longswords': 'Épées', 'Daggers': 'Dagues', 'Bows': 'Arcs', 'Orbs': 'Orbes', 'Spellbooks': 'Grimoires',
+  'Staves': 'Bâtons', 'Maces': 'Masses', 'Guards': 'Garde-bras', 'Helms': 'Casques', 'Pauldrons': 'Épaulettes', 'Breastplates': 'Cuirasses',
+  'Greaves': 'Grèves', 'Gloves': 'Gants', 'Boots': 'Bottes', 'Cloaks': 'Capes', 'Necklaces': 'Colliers', 'Earrings': "Boucles d'oreilles",
+  'Rings': 'Anneaux', 'Potions & serums': 'Potions et sérums', 'Food': 'Nourriture', 'Scrolls': 'Parchemins',
+  'Manastones & soulstones': "Pierres de mana et d'âme", 'Transformation candy': 'Bonbons de transformation', 'Wings': 'Ailes',
+  'Artwork': "Œuvres d'art", 'Other items': 'Autres objets', 'Armor skins': "Apparences d'armure", 'Accessory skins': "Apparences d'accessoire",
+  'Gathered resources': 'Ressources récoltées', 'Crafting materials': "Matériaux d'artisanat", 'Sealed wings': 'Ailes scellées',
+  'Amplify stones': 'Pierres de percée', 'Other': 'Autres',
+};
+const fr = (table, v) => (v && table[v]) || v || '';
+
+// Une ligne de data/s/<serveur>/items.json → l'objet utilisé partout dans la page.
+function normaliser(r) {
+  return {
+    item_key: r.k, name: r.fr || r.en, name_en: r.en, a_fr: !!r.fr, slug: r.sl,
+    category: { name: fr(CATEGORIES_FR, r.c), section_name: fr(SECTIONS_FR, r.s) },
+    price: r.p, listings: r.l, last_price: r.lp, change_pct: r.ch, units_sold: r.us, sold_avg_price: r.sa,
+    captured_at: r.t, med7: r.m7, n7: r.n7 || 0, spark: r.sp,
+  };
+}
+
+/* ───────────── Accès aux données (fichiers du site, mis à jour par GitHub Actions) ───────────── */
+async function lireJSON(chemin) {
+  const r = await fetch(chemin + (chemin.includes('?') ? '&' : '?') + 't=' + Math.floor(Date.now() / 60000), { cache: 'no-cache' });
+  if (!r.ok) { const e = new Error(r.status === 404 ? 'données introuvables (le site a-t-il déjà été publié ?)' : 'HTTP ' + r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+
+async function chargerServeurs() {
+  const d = await lireJSON('data/index.json');
+  S.serveurs = d.serveurs || [];
+  let id = S.etat.serveurId;
+  if (!S.serveurs.some((s) => s.server_id === id)) {
+    const k = S.serveurs.find((s) => /kromede/i.test(s.name || ''));
+    id = (k || S.serveurs[0] || {}).server_id;
+    S.etat.serveurId = id; sauver();
+  }
+  S.serveurId = id;
+  remplirServeurs();
+}
+
+function serveurActuel() { return S.serveurs.find((s) => s.server_id === S.serveurId) || {}; }
+
+function remplirServeurs() {
+  const sel = $('#choix-serveur');
+  sel.innerHTML = S.serveurs.map((s) => `<option value="${s.server_id}" ${s.server_id === S.serveurId ? 'selected' : ''}>${esc(s.name)} (${esc(faction(s.faction))})</option>`).join('');
+  sel.closest('label').hidden = S.serveurs.length < 2;
+  const s = serveurActuel();
+  $('#titre-serveur').textContent = s.name || 'Marché';
+  $('#sous-titre').textContent = `Marché des ${faction(s.faction) || '?'}${s.region_name ? ', ' + s.region_name : ''}`;
+}
+
+async function chargerItems() {
+  const sid = S.serveurId;
+  const d = await lireJSON(`data/s/${encodeURIComponent(sid)}/items.json`);
+  if (sid !== S.serveurId) return false;
+  S.items = (d.items || []).map(normaliser);
+  S.parCle = new Map(S.items.map((it) => [String(it.item_key), it]));
+  S.capture = Date.parse(d.captured_at) || null;
+  S.genere = Date.parse(d.generated_at) || null;
+  return true;
+}
+
+async function chargerIcones() {
+  try {
+    const d = await lireJSON('data/icones.json');
+    const base = d.base || 'https://aion2.exchange/item-icons/', entrees = d.i || {};
+    S.icones = { get(cle) { const e = entrees[String(cle)]; return e ? { url: base + encodeURIComponent(e[0]) + '.webp', couleur: e[1], rarete: e[2] } : null; } };
+  } catch (e) { S.icones = null; }
+}
+
+const RARETES_FR = { Common: 'Général', Rare: 'Rare', Epic: 'Épique', Unique: 'Unique', Heroic: 'Héroïque', Legend: 'Épique', Mythic: 'Mythique', Special: 'Spécial' };
+function icone(it, cle) {
+  const brut = String((it && it.name) || (S.etat.favoris[String(cle)] || {}).nom || '?');
+  const lettre = /[\p{L}\p{N}]/u.test(brut[0]) ? brut[0] : '?';
+  const info = S.icones && S.icones.get(cle);
+  const couleur = info && /^#[0-9a-f]{6}$/i.test(info.couleur || '') ? `--rarete:${info.couleur};` : '';
+  if (info) {
+    return `<img class="ico" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="${couleur}" title="${esc(RARETES_FR[info.rarete] || info.rarete || '')}"
+      src="${esc(info.url)}" onerror="this.outerHTML='<span class=&quot;ico lettre&quot;>${esc(lettre)}</span>'">`;
+  }
+  return `<span class="ico lettre" aria-hidden="true">${esc(lettre)}</span>`;
+}
+
+async function historique(cle) {
+  const sid = S.serveurId, k = sid + ':' + cle;
+  const h = S.histo.get(k);
+  if (h && Date.now() - h.t < 10 * 60e3) return h;
+  let doc;
+  try {
+    doc = await lireJSON(`data/s/${encodeURIComponent(sid)}/i/${encodeURIComponent(cle)}.json`);
+  } catch (e) {
+    if (e.status === 404) { const vide = { t: Date.now(), pts: [] }; S.histo.set(k, vide); return vide; }
+    if (h && h.pts && h.pts.length) { h.t = Date.now(); return h; }
+    throw e;
+  }
+  const pts = [];
+  (doc.p || []).forEach((v, i) => { if (v != null && v > 0) pts.push({ t: (doc.h0 + i) * 3600e3 + 30 * 60e3, v, n: num((doc.l || [])[i]) }); });
+  const res = { t: Date.now(), pts };
+  S.histo.set(k, res);
+  return res;
+}
+
+/* ───────────── Analyse : est-ce le bon moment ? ───────────── */
+function penteParJour(pts) {
+  if (pts.length < 8) return null;
+  const t0 = pts[0].t, xs = pts.map((p) => (p.t - t0) / 864e5), ys = pts.map((p) => Math.log(p.v));
+  const mx = xs.reduce((a, b) => a + b, 0) / xs.length, my = ys.reduce((a, b) => a + b, 0) / ys.length;
+  let sxx = 0, sxy = 0;
+  for (let i = 0; i < xs.length; i++) { sxx += (xs[i] - mx) ** 2; sxy += (xs[i] - mx) * (ys[i] - my); }
+  return sxx ? Math.exp(sxy / sxx) - 1 : null;
+}
+
+// Écart de chaque relevé à la médiane de ses voisins (± demiFenetre) : on retire la tendance
+// pour ne garder que l'effet « heure » ou « jour ». Écarts plafonnés à ±40 % (annonces aberrantes).
+function ecarts(pts, demiFenetre) {
+  const out = [];
+  let a = 0, b = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const t = pts[i].t;
+    while (a < pts.length && pts[a].t < t - demiFenetre) a++;
+    while (b < pts.length && pts[b].t <= t + demiFenetre) b++;
+    if (b - a < 6) continue;
+    const w = pts.slice(a, b).map((p) => p.v).sort((x, y) => x - y);
+    const med = quant(w, 0.5);
+    if (!med) continue;
+    out.push({ t, e: Math.max(-0.4, Math.min(0.4, pts[i].v / med - 1)) });
+  }
+  return out;
+}
+
+function meilleursMoments(pts) {
+  if (pts.length < 24 || pts[pts.length - 1].t - pts[0].t < 5 * 864e5) return null;
+  const H = Array.from({ length: 24 }, () => ({ s: 0, n: 0 }));
+  const J = Array.from({ length: 7 }, () => ({ s: 0, n: 0 }));
+  for (const { t, e } of ecarts(pts, 12 * 3600e3)) { const h = new Date(t).getHours(); H[h].s += e; H[h].n++; }
+  for (const { t, e } of ecarts(pts, 84 * 3600e3)) { const j = (new Date(t).getDay() + 6) % 7; J[j].s += e; J[j].n++; }
+  const fin = (arr) => arr.map((b) => ({ moy: b.n >= 3 ? b.s / b.n : null, n: b.n }));
+  const mini = (arr) => arr.reduce((bi, b, i) => (b.moy != null && (bi < 0 || b.moy < arr[bi].moy)) ? i : bi, -1);
+  const heures = fin(H), jours = fin(J);
+  const okH = heures.filter((b) => b.moy != null).length >= 12;
+  const okJ = jours.filter((b) => b.moy != null).length >= 5;
+  if (!okH && !okJ) return null;
+  return { heures: okH ? heures : null, jours: okJ ? jours : null, hMin: okH ? mini(heures) : -1, jMin: okJ ? mini(jours) : -1 };
+}
+
+function analyser(it, h, fav) {
+  const A = { statut: 'inconnu', titre: '', raisons: [], prix: num(it && it.price), med7: null, bas: null, haut: null, rang: null, ecart: null, pente: null, moments: null };
+  const prix = A.prix;
+  if (!it || prix == null || prix <= 0) {
+    A.statut = 'vide'; A.titre = 'Aucune annonce en ce moment';
+    A.raisons.push("Personne ne vend cet item sur ce serveur pour l'instant.");
+    return A;
+  }
+  const T = Date.now(), pts = (h && h.pts) || [];
+  const p30 = pts.filter((p) => p.t >= T - 30 * 864e5);
+  const v30 = p30.map((p) => p.v).sort((a, b) => a - b);
+  const v7 = pts.filter((p) => p.t >= T - 7 * 864e5).map((p) => p.v).sort((a, b) => a - b);
+  if (v30.length >= 6) { A.bas = quant(v30, 0.05); A.haut = quant(v30, 0.95); A.rang = v30.filter((v) => v < prix).length / v30.length; }
+  if (v7.length >= 6) { A.med7 = quant(v7, 0.5); A.ecart = prix / A.med7 - 1; }
+  A.pente = penteParJour(pts.filter((p) => p.t >= T - 72 * 3600e3));
+  A.moments = meilleursMoments(p30);
+
+  const cible = fav && num(fav.cible);
+  const annonces = num(it.listings);
+  const refVente = num(it.sold_avg_price), ventes = num(it.units_sold);
+
+  if (cible && prix <= cible) {
+    A.statut = 'cible'; A.titre = 'Ton prix cible est atteint';
+    A.raisons.push(`${kinah(prix)} Kinah, sous ta cible de ${kinah(cible)}.`);
+  } else if (A.ecart != null) {
+    const bon = A.ecart <= -0.10 || (A.rang != null && A.rang <= 0.15 && A.ecart <= -0.03);
+    const cher = A.ecart >= 0.12 || (A.rang != null && A.rang >= 0.85 && A.ecart >= 0.03);
+    A.statut = bon ? 'bon' : cher ? 'cher' : 'normal';
+    A.titre = bon ? 'Bon moment pour acheter' : cher ? 'Cher en ce moment : attends si tu peux' : 'Prix dans la normale';
+  } else if (refVente && ventes >= 3) {
+    const e = prix / refVente - 1;
+    A.statut = e <= -0.12 ? 'bon' : e >= 0.15 ? 'cher' : 'normal';
+    A.titre = { bon: 'Bon prix', cher: 'Plus cher que les ventes récentes', normal: 'Prix proche des ventes récentes' }[A.statut];
+    A.raisons.push(`${pct(e)} par rapport au prix moyen des ventes récentes (${kinah(refVente)}). L'historique détaillé manque encore.`);
+  } else {
+    A.titre = "Pas encore assez d'historique pour juger";
+  }
+
+  if (A.ecart != null) A.raisons.push(`${pct(A.ecart)} par rapport à la médiane des 7 derniers jours (${kinah(A.med7)}).`);
+  if (A.rang != null) {
+    const r = Math.round(A.rang * 100);
+    A.raisons.push(r <= 50 ? `Moins cher que ${100 - r} % des relevés du mois.` : `Plus cher que ${r} % des relevés du mois.`);
+  }
+  if (A.pente != null && A.pente <= -0.02) A.raisons.push(`En baisse sur 3 jours (${pct(A.pente, 1)} par jour) : le prix peut encore descendre.`);
+  if (A.pente != null && A.pente >= 0.02) A.raisons.push(`En hausse sur 3 jours (${pct(A.pente, 1)} par jour).`);
+  if (annonces != null && annonces <= 2) A.raisons.push(`Seulement ${annonces} annonce${annonces > 1 ? 's' : ''} : le prix peut sauter dès qu'elle part.`);
+  const m = A.moments;
+  if (m) {
+    const morceaux = [];
+    if (m.hMin >= 0 && m.heures[m.hMin].moy <= -0.015) morceaux.push(`vers ${m.hMin} h`);
+    if (m.jMin >= 0 && m.jours[m.jMin].moy <= -0.015) morceaux.push(JOURS_LONGS[m.jMin]);
+    if (morceaux.length) A.raisons.push(`D'habitude le moins cher ${morceaux.join(' et ')}.`);
+  }
+  return A;
+}
+
+/* ───────────── Graphiques (SVG faits main) ───────────── */
+const bulle = $('#bulle');
+function montrerBulle(html, x, y) {
+  bulle.innerHTML = html; bulle.hidden = false;
+  const r = bulle.getBoundingClientRect();
+  let gx = x + 14, gy = y - r.height - 10;
+  if (gx + r.width > innerWidth - 8) gx = x - r.width - 14;
+  if (gy < 8) gy = y + 16;
+  bulle.style.left = gx + 'px'; bulle.style.top = gy + 'px';
+}
+const cacherBulle = () => { bulle.hidden = true; };
+
+function graduations(lo, hi, n, entiers = false) {
+  const brut = (hi - lo) / Math.max(1, n), p = Math.pow(10, Math.floor(Math.log10(brut || 1)));
+  let pas = [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= brut) || brut;
+  if (entiers) pas = Math.max(1, pas === 2.5 * p ? 5 * p : Math.ceil(pas));
+  const out = [];
+  for (let v = Math.ceil(lo / pas) * pas; v <= hi + pas * 1e-9; v += pas) out.push(v);
+  return out;
+}
+
+// Courbe d'une série dans le temps, avec réticule + infobulle au survol.
+function graphLigne(cont, { pts, cle, couleur, hauteur, debut, fin, refs = [], zero = false, bulleTexte }) {
+  const vus = pts.filter((p) => p[cle] != null && p.t >= debut);
+  if (vus.length < 2) { cont.innerHTML = '<p class="vide-graph">Pas encore assez de relevés pour tracer la courbe.</p>'; return; }
+  const W = Math.max(280, Math.floor(cont.getBoundingClientRect().width)), H = hauteur;
+  const m = { g: 50, d: 14, h: 10, b: 24 };
+  const trie = vus.map((p) => p[cle]).sort((a, b) => a - b);
+  let lo = quant(trie, 0.02), hi = quant(trie, 0.98);
+  for (const r of refs) if (r.v != null) { lo = Math.min(lo, r.v); hi = Math.max(hi, r.v); }
+  const marge = (hi - lo) * 0.15 || hi * 0.1 || 1;
+  lo = zero ? 0 : Math.max(0, lo - marge); hi = hi + marge;
+  const X = (t) => m.g + (t - debut) / (fin - debut) * (W - m.g - m.d);
+  const Y = (v) => m.h + (1 - (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)) * (H - m.h - m.b);
+  const ecartsT = vus.slice(1).map((p, i) => p.t - vus[i].t).sort((a, b) => a - b);
+  const seuil = Math.max(2 * 3600e3, 3 * (quant(ecartsT, 0.5) || 3600e3));
+  let d = '', prev = null;
+  for (const p of vus) { d += (prev && p.t - prev.t <= seuil ? 'L' : 'M') + X(p.t).toFixed(1) + ',' + Y(p[cle]).toFixed(1); prev = p; }
+  const gy = graduations(lo, hi, 4, zero);
+  const jourMs = 864e5, pasJours = (fin - debut) / jourMs > 10 ? 5 : 1;
+  const ticksX = [];
+  const t0 = new Date(debut); t0.setHours(0, 0, 0, 0);
+  for (let t = t0.getTime() + jourMs, i = 0; t < fin; t += jourMs, i++) {
+    const dd = new Date(t);
+    if (pasJours === 1 || dd.getDate() % 5 === 0) ticksX.push(t);
+  }
+  const etiq = (t) => pasJours === 1 ? fmtDate(t, { weekday: 'short' }) : fmtDate(t, { day: 'numeric', month: 'short' });
+  const refsSvg = refs.filter((r) => r.v != null && r.v >= lo && r.v <= hi).map((r) => `
+    <line x1="${m.g}" x2="${W - m.d}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="${r.couleur}" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <text x="${m.g + 6}" y="${Y(r.v) - 5}" fill="${r.couleurTexte || r.couleur}" font-size="11" paint-order="stroke" stroke="var(--surface)" stroke-width="4" stroke-linejoin="round">${esc(r.label)}</text>`).join('');
+  cont.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(cont.dataset.titre || '')}">
+    <g class="grille">${gy.map((v) => `<line x1="${m.g}" x2="${W - m.d}" y1="${Y(v)}" y2="${Y(v)}"/>`).join('')}</g>
+    <g class="axe">${gy.map((v) => `<text x="${m.g - 8}" y="${Y(v) + 4}" text-anchor="end">${compact(v)}</text>`).join('')}
+      ${ticksX.map((t) => `<text x="${X(t)}" y="${H - 6}" text-anchor="middle">${esc(etiq(t))}</text>`).join('')}</g>
+    <path d="${d}" fill="none" stroke="${couleur}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${refsSvg}
+    <g class="reticule" visibility="hidden">
+      <line y1="${m.h}" y2="${H - m.b}" stroke="var(--texte-3)" stroke-width="1"/>
+      <circle r="4.5" fill="${couleur}" stroke="var(--surface)" stroke-width="2"/>
+    </g>
+    <rect x="${m.g}" y="0" width="${W - m.g - m.d}" height="${H}" fill="transparent" class="zone"/>
+  </svg>`;
+  const svg = cont.firstElementChild, ret = svg.querySelector('.reticule'), zone = svg.querySelector('.zone');
+  const ligne = ret.querySelector('line'), rond = ret.querySelector('circle');
+  zone.addEventListener('pointermove', (ev) => {
+    const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * (W / r.width);
+    const t = debut + (x - m.g) / (W - m.g - m.d) * (fin - debut);
+    let lo2 = 0, hi2 = vus.length - 1;
+    while (hi2 - lo2 > 1) { const mid = (lo2 + hi2) >> 1; if (vus[mid].t < t) lo2 = mid; else hi2 = mid; }
+    const p = Math.abs(vus[lo2].t - t) < Math.abs(vus[hi2].t - t) ? vus[lo2] : vus[hi2];
+    ligne.setAttribute('x1', X(p.t)); ligne.setAttribute('x2', X(p.t));
+    rond.setAttribute('cx', X(p.t)); rond.setAttribute('cy', Y(p[cle]));
+    ret.setAttribute('visibility', 'visible');
+    montrerBulle(bulleTexte(p), ev.clientX, ev.clientY);
+  });
+  zone.addEventListener('pointerleave', () => { ret.setAttribute('visibility', 'hidden'); cacherBulle(); });
+}
+
+// Barres divergentes autour de zéro : bleu = moins cher que d'habitude, rouge = plus cher.
+function cheminBarre(x, y0, y1, w, r) {
+  const h = Math.abs(y1 - y0);
+  if (h < 0.6) return '';
+  r = Math.min(r, w / 2, h);
+  const s = y1 < y0 ? 1 : -1;
+  return `M${x},${y0}V${y1 + s * r}Q${x},${y1} ${x + r},${y1}H${x + w - r}Q${x + w},${y1} ${x + w},${y1 + s * r}V${y0}Z`;
+}
+function graphBarres(cont, { valeurs, etiquettes, montrerEtiquette, imin, nomBucket }) {
+  const W = Math.max(280, Math.floor(cont.getBoundingClientRect().width)), H = 128;
+  const m = { g: 40, d: 6, h: 18, b: 22 };
+  const presentes = valeurs.filter((v) => v.moy != null).map((v) => Math.abs(v.moy));
+  const maxi = Math.max(0.02, ...presentes) * 1.15;
+  const y0 = m.h + (H - m.h - m.b) / 2;
+  const Y = (v) => y0 - v / maxi * ((H - m.h - m.b) / 2);
+  const bande = (W - m.g - m.d) / valeurs.length, lb = Math.max(3, bande - 2);
+  const barres = valeurs.map((v, i) => {
+    if (v.moy == null) return '';
+    const x = m.g + i * bande + (bande - lb) / 2;
+    return `<path d="${cheminBarre(x, y0, Y(v.moy), lb, 4)}" fill="${v.moy < 0 ? 'var(--moins)' : 'var(--plus)'}"/>`;
+  }).join('');
+  const lbl = imin >= 0 && valeurs[imin].moy != null ? (() => {
+    const x = m.g + imin * bande + bande / 2, y = Y(valeurs[imin].moy) + 13;
+    return `<text x="${Math.min(W - 20, Math.max(m.g + 14, x))}" y="${Math.min(H - m.b - 2, y)}" text-anchor="middle" fill="var(--texte)" font-size="11.5" font-weight="600">${pct(valeurs[imin].moy, 1)}</text>`;
+  })() : '';
+  const g = [maxi / 1.15, 0, -maxi / 1.15].map((v) => Math.round(v * 1000) / 1000);
+  cont.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(cont.dataset.titre || '')}">
+    <g class="axe">${g.map((v) => `<text x="${m.g - 6}" y="${Y(v) + 4}" text-anchor="end">${v === 0 ? '0' : pct(v)}</text>`).join('')}
+      ${valeurs.map((v, i) => montrerEtiquette(i) ? `<text x="${m.g + i * bande + bande / 2}" y="${H - 5}" text-anchor="middle">${esc(etiquettes[i])}</text>` : '').join('')}</g>
+    <line class="base" x1="${m.g}" x2="${W - m.d}" y1="${y0}" y2="${y0}"/>
+    ${barres}${lbl}
+    <rect x="${m.g}" y="0" width="${W - m.g - m.d}" height="${H}" fill="transparent" class="zone"/>
+  </svg>`;
+  const svg = cont.firstElementChild;
+  svg.querySelector('.zone').addEventListener('pointermove', (ev) => {
+    const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * (W / r.width);
+    const i = Math.max(0, Math.min(valeurs.length - 1, Math.floor((x - m.g) / bande)));
+    const v = valeurs[i];
+    montrerBulle(v.moy == null
+      ? `${esc(nomBucket(i))} : pas assez de relevés`
+      : `${esc(nomBucket(i))} : <b>${pct(v.moy, 1)}</b> en moyenne<br>${v.n} relevés`, ev.clientX, ev.clientY);
+  });
+  svg.querySelector('.zone').addEventListener('pointerleave', cacherBulle);
+}
+
+function sparkline(pts) {
+  const T = Date.now(), vus = pts.filter((p) => p.t >= T - 7 * 864e5);
+  if (vus.length < 3) return '<span class="sec">—</span>';
+  const W = 96, H = 26, trie = vus.map((p) => p.v).sort((a, b) => a - b);
+  const lo = quant(trie, 0.03), hi = quant(trie, 0.97), e = hi - lo || hi * 0.1 || 1;
+  const X = (t) => 1 + (t - (T - 7 * 864e5)) / (7 * 864e5) * (W - 2);
+  const Y = (v) => 2 + (1 - (Math.min(hi, Math.max(lo, v)) - lo) / e) * (H - 4);
+  const d = vus.map((p, i) => (i ? 'L' : 'M') + X(p.t).toFixed(1) + ',' + Y(p.v).toFixed(1)).join('');
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Prix sur 7 jours"><path d="${d}" fill="none" stroke="var(--kinah-trait)" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+
+/* ───────────── Rendu ───────────── */
+function majEntete() {
+  const age = S.capture ? Date.now() - S.capture : null;
+  const vieux = age != null && age > 3 * 3600e3;
+  $('#pastille').className = 'pastille' + (S.erreur && !S.items.length ? ' ko' : vieux || S.erreur ? ' vieux' : '');
+  $('#releve').innerHTML = S.capture ? `Prix relevés <strong>${ilYa(S.capture)}</strong>` : (S.erreur ? 'Pas de données' : 'Chargement…');
+  $('#prochaine').textContent = S.chargeEnCours ? 'Mise à jour…' : 'actualisé toutes les 30 min';
+  const b = $('#bandeau');
+  if (S.erreur && !S.items.length) {
+    b.className = 'bandeau erreur'; b.hidden = false;
+    b.textContent = `Impossible de lire les données du site : ${S.erreur}. Nouvel essai automatique dans 5 min.`;
+  } else if (vieux) {
+    b.className = 'bandeau'; b.hidden = false;
+    b.textContent = `Les prix n'ont pas été relevés depuis ${ilYa(S.capture).replace('il y a ', '')} : la source (aion2.exchange) ou la mise à jour automatique est peut-être en panne.`;
+  } else b.hidden = true;
+}
+
+function majOnglets() {
+  const nbFav = Object.keys(S.etat.favoris).length;
+  $('#nb-liste').textContent = nbFav ? nbFav : '';
+  $('#nb-marche').textContent = S.items.length ? NB.format(S.items.length) : '';
+  const nbAff = affaires().sous.length;
+  $('#nb-affaires').textContent = nbAff ? nbAff : '';
+  document.querySelectorAll('.onglets button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.vue === S.vue)));
+}
+
+function changerVue(v) {
+  S.vue = v; S.etat.vue = v; sauver();
+  majOnglets();
+  rendreVue(true);
+}
+
+function rendreVue(complet) {
+  if (S.vue === 'liste') vueListe();
+  else if (S.vue === 'affaires') vueAffaires();
+  else vueMarche(complet);
+}
+
+const estFavori = (cle) => !!S.etat.favoris[String(cle)];
+const boutonEtoile = (cle, nom) => `<button class="etoile" type="button" data-fav="${esc(cle)}" aria-pressed="${estFavori(cle)}"
+  aria-label="${estFavori(cle) ? 'Retirer de ma liste' : 'Ajouter à ma liste'} : ${esc(nom)}" title="${estFavori(cle) ? 'Retirer de ma liste' : 'Suivre cet item'}">${estFavori(cle) ? '★' : '☆'}</button>`;
+const nomCellule = (it, cle, sousTitre) => `<div class="nom">${icone(it, cle)}<span class="txt"><span class="n">${esc((it && it.name) || (S.etat.favoris[cle] || {}).nom || '#' + cle)}</span><span class="c">${esc(sousTitre || '')}</span></span></div>`;
+const categorie = (it) => (it && it.category && (it.category.name || it.category.section_name)) || '';
+
+/* Ma liste */
+let chargementListe = null;
+function vueListe() {
+  const cles = Object.keys(S.etat.favoris);
+  const vue = $('#vue');
+  if (!cles.length) {
+    vue.innerHTML = `<div class="vide-etat"><h2>Ta liste est vide</h2>
+      <p>Dans « Tout le marché », clique sur l'étoile d'un item pour le suivre ici. Tu verras son prix, s'il est bon à prendre, et tu pourras fixer un prix cible pour être prévenu.</p>
+      <button class="bouton principal" type="button" data-vue-aller="marche">Parcourir le marché</button>
+      <p style="margin-top:18px">Ta liste reste dans ce navigateur : tes potes ont chacun la leur.</p>${blocSauvegarde()}</div>`;
+    return;
+  }
+  const lignes = cles.map((cle) => {
+    const it = S.parCle.get(cle), fav = S.etat.favoris[cle];
+    const h = S.histo.get(S.serveurId + ':' + cle);
+    const A = analyser(it, h, fav);
+    return { cle, it, fav, h, A };
+  }).sort((a, b) => {
+    const ordre = { cible: 0, bon: 1, normal: 2, cher: 3, inconnu: 4, vide: 5 };
+    return (ordre[a.A.statut] - ordre[b.A.statut]) || String((a.it || {}).name || '').localeCompare(String((b.it || {}).name || ''));
+  });
+  vue.innerHTML = `<table class="tableau">
+    <thead><tr><th></th><th>Item</th><th class="num">Prix actuel</th><th class="num col-moins">Annonces</th><th class="num">Ta cible</th>
+      <th class="num col-moins">Médiane 7 j</th><th class="col-option">7 jours</th><th>Verdict</th></tr></thead>
+    <tbody>${lignes.map(({ cle, it, fav, h, A }) => `
+      <tr data-ouvrir="${esc(cle)}" tabindex="0" class="${A.statut === 'cible' ? 'cible-ok' : ''} ${S.selection === cle ? 'choisi' : ''}">
+        <td>${boutonEtoile(cle, (it && it.name) || fav.nom)}</td>
+        <td>${nomCellule(it, cle, categorie(it) || fav.categorie)}</td>
+        <td class="num prix">${it && num(it.price) != null ? kinah(it.price) : '<span class="sec">—</span>'}</td>
+        <td class="num col-moins">${it ? kinah(it.listings) : '—'}</td>
+        <td class="num">${fav.cible ? kinah(fav.cible) : '<span class="sec">—</span>'}</td>
+        <td class="num col-moins sec">${A.med7 != null ? kinah(A.med7) : (h ? '—' : '…')}</td>
+        <td class="col-option">${h ? sparkline(h.pts) : '<span class="sec">…</span>'}</td>
+        <td>${h || A.statut === 'vide' || A.statut === 'cible' ? badge(A.statut) : '<span class="sec">Analyse…</span>'}</td>
+      </tr>`).join('')}</tbody></table>
+    <div class="options-alertes">
+      <label><input type="checkbox" data-option="notif" ${S.etat.options.notif ? 'checked' : ''}> Notification quand une cible est atteinte (page ouverte)</label>
+      <label><input type="checkbox" data-option="son" ${S.etat.options.son ? 'checked' : ''}> Petit son</label>
+    </div>
+    ${blocSauvegarde()}`;
+  const manquants = cles.filter((cle) => { const h = S.histo.get(S.serveurId + ':' + cle); return !h || Date.now() - h.t > 15 * 60e3; });
+  if (manquants.length && !chargementListe) {
+    chargementListe = (async () => {
+      for (const cle of manquants) {
+        try { await historique(cle); } catch (e) { S.histo.set(S.serveurId + ':' + cle, { t: Date.now(), pts: [], erreur: e.message }); }
+        if (S.vue === 'liste') vueListeDiffere();
+      }
+    })().finally(() => { chargementListe = null; });
+  }
+}
+let minuteurListe = null;
+function vueListeDiffere() { clearTimeout(minuteurListe); minuteurListe = setTimeout(() => { if (S.vue === 'liste') vueListe(); }, 150); }
+
+/* Tout le marché */
+function vueMarche(complet) {
+  const vue = $('#vue');
+  if (complet || !$('#table-marche')) {
+    const sections = new Map();
+    for (const it of S.items) { const s = (it.category && it.category.section_name) || 'Autres'; sections.set(s, (sections.get(s) || 0) + 1); }
+    vue.innerHTML = `<div class="filtres">
+        <input type="search" id="recherche" placeholder="Chercher un item ou une catégorie" value="${esc(S.filtre.q)}" aria-label="Chercher un item">
+        <select id="section" aria-label="Section"><option value="">Toutes les sections</option>
+          ${[...sections].sort((a, b) => a[0].localeCompare(b[0])).map(([s, n]) => `<option value="${esc(s)}" ${S.filtre.section === s ? 'selected' : ''}>${esc(s)} (${n})</option>`).join('')}</select>
+        <select id="tri" aria-label="Trier">
+          ${[['nom', 'Nom A → Z'], ['prix-', 'Prix décroissant'], ['prix+', 'Prix croissant'], ['annonces', "Plus d'annonces"], ['baisse', 'Plus forte baisse 24 h'],
+            ['hausse', 'Plus forte hausse 24 h'], ['ecart', 'Le plus sous son prix habituel']]
+            .map(([v, l]) => `<option value="${v}" ${S.filtre.tri === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <span class="compte" id="compte"></span>
+      </div><div id="table-marche"></div>`;
+  }
+  const q = sansAccents(S.filtre.q.trim());
+  let liste = S.items.filter((it) => {
+    if (S.filtre.section && ((it.category && it.category.section_name) || 'Autres') !== S.filtre.section) return false;
+    if (!q) return true;
+    return sansAccents(it.name).includes(q) || sansAccents(it.name_en).includes(q) || sansAccents(categorie(it)).includes(q) || String(it.item_key) === q;
+  });
+  const ecartVente = ecartHabituel;
+  const nulEnFin = (f, sens = 1) => (a, b) => { const x = f(a), y = f(b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return sens * (x - y); };
+  const tris = {
+    'nom': (a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'fr'),
+    'prix-': nulEnFin((i) => num(i.price), -1), 'prix+': nulEnFin((i) => num(i.price)),
+    'annonces': nulEnFin((i) => num(i.listings), -1), 'baisse': nulEnFin((i) => num(i.change_pct)),
+    'hausse': nulEnFin((i) => num(i.change_pct), -1), 'ecart': nulEnFin(ecartVente),
+  };
+  liste.sort(tris[S.filtre.tri] || tris.nom);
+  $('#compte').textContent = `${NB.format(liste.length)} item${liste.length > 1 ? 's' : ''}`;
+  const MAX = 600, coupe = liste.length > MAX;
+  liste = liste.slice(0, MAX);
+  $('#table-marche').innerHTML = liste.length ? `<table class="tableau">
+    <thead><tr><th></th><th>Item</th><th class="num">Prix le plus bas</th><th class="num">Annonces</th>
+      <th class="num" title="Variation du prix le plus bas sur environ 24 h">24 h</th>
+      <th class="num col-moins" title="Médiane du prix le plus bas sur les 7 derniers jours">Habituel (7 j)</th>
+      <th class="num col-option" title="Écart entre le prix actuel et le prix habituel">Écart</th></tr></thead>
+    <tbody>${liste.map((it) => {
+      const cle = String(it.item_key), ch = num(it.change_pct);
+      return `<tr data-ouvrir="${esc(cle)}" tabindex="0" class="${S.selection === cle ? 'choisi' : ''}">
+        <td>${boutonEtoile(cle, it.name)}</td>
+        <td>${nomCellule(it, cle, categorie(it))}</td>
+        <td class="num prix">${num(it.price) != null ? kinah(it.price) : '<span class="sec">aucune</span>'}</td>
+        <td class="num">${kinah(it.listings)}</td>
+        <td class="num ${ch == null ? 'sec' : ''}">${ch == null ? '—' : pct(ch / 100)}</td>
+        <td class="num col-moins sec">${it.med7 != null ? kinah(it.med7) : '—'}</td>
+        <td class="num col-option sec">${ecartHabituel(it) != null ? pct(ecartHabituel(it)) : '—'}</td>
+      </tr>`;
+    }).join('')}</tbody></table>${coupe ? `<p class="note">Seuls les ${MAX} premiers sont affichés : affine la recherche.</p>` : ''}`
+    : `<div class="vide-etat"><h2>Aucun item trouvé</h2><p>Essaie un autre mot : la recherche marche en français comme en anglais, sans tenir compte des accents.</p></div>`;
+}
+
+/* Bonnes affaires */
+function ecartHabituel(it) {
+  const p = num(it.price), m = num(it.med7);
+  if (p && m && it.n7 >= 24) return p / m - 1;
+  const r = num(it.sold_avg_price);
+  return p && r && num(it.units_sold) >= 3 ? p / r - 1 : null;
+}
+function affaires() {
+  const sous = [], baisses = [];
+  for (const it of S.items) {
+    const e = ecartHabituel(it), ch = num(it.change_pct);
+    if (e != null && e <= -0.2) sous.push({ it, e });
+    if (num(it.price) && ch != null && ch <= -15) baisses.push({ it, e: ch / 100 });
+  }
+  sous.sort((a, b) => a.e - b.e); baisses.sort((a, b) => a.e - b.e);
+  return { sous: sous.slice(0, 80), baisses: baisses.slice(0, 40) };
+}
+function vueAffaires() {
+  const { sous, baisses } = affaires();
+  const table = (rows, colLabel, colTitre) => rows.length ? `<table class="tableau">
+    <thead><tr><th></th><th>Item</th><th class="num">Prix le plus bas</th><th class="num" title="${esc(colTitre)}">${colLabel}</th>
+    <th class="num col-moins">Habituel (7 j)</th><th class="num">Annonces</th></tr></thead>
+    <tbody>${rows.map(({ it, e }) => { const cle = String(it.item_key); return `<tr data-ouvrir="${esc(cle)}" tabindex="0" class="${S.selection === cle ? 'choisi' : ''}">
+      <td>${boutonEtoile(cle, it.name)}</td><td>${nomCellule(it, cle, categorie(it))}</td>
+      <td class="num prix">${kinah(it.price)}</td><td class="num">${pct(e)}</td>
+      <td class="num col-moins sec">${it.med7 != null ? kinah(it.med7) : '—'}</td><td class="num">${kinah(it.listings)}</td></tr>`; }).join('')}</tbody></table>`
+    : '<p class="note">Rien pour le moment.</p>';
+  $('#vue').innerHTML = `
+    <h2 class="section-titre">Sous leur prix habituel</h2>
+    <p class="note">Annonces au moins 20 % sous la médiane du prix le plus bas des 7 derniers jours. Une seule annonce très basse peut être une erreur de saisie… ou une vraie affaire : ouvre la fiche pour voir l'historique avant de foncer.</p>
+    ${table(sous, 'Écart', "Écart entre le prix actuel et le prix habituel")}
+    <h2 class="section-titre">Plus fortes baisses sur 24 h</h2>
+    <p class="note">Le prix le plus bas a chuté d'au moins 15 % depuis la veille.</p>
+    ${table(baisses, '24 h', 'Variation du prix le plus bas sur environ 24 h')}`;
+}
+
+/* Fiche d'un item */
+async function ouvrirFiche(cle) {
+  cle = String(cle);
+  S.selection = cle;
+  document.querySelectorAll('tr.choisi').forEach((tr) => tr.classList.remove('choisi'));
+  document.querySelectorAll(`tr[data-ouvrir="${CSS.escape(cle)}"]`).forEach((tr) => tr.classList.add('choisi'));
+  $('#corps').classList.add('avec-fiche');
+  $('#fiche').hidden = false; $('#fond-fiche').hidden = false;
+  rendreFiche();
+  try { await historique(cle); } catch (e) { S.histo.set(S.serveurId + ':' + cle, { t: Date.now(), pts: [], erreur: e.message }); }
+  if (S.selection === cle) rendreFiche();
+}
+function fermerFiche() {
+  S.selection = null;
+  $('#fiche').hidden = true; $('#fond-fiche').hidden = true;
+  $('#corps').classList.remove('avec-fiche');
+  document.querySelectorAll('tr.choisi').forEach((tr) => tr.classList.remove('choisi'));
+}
+
+function rendreFiche() {
+  const cle = S.selection;
+  if (!cle) return;
+  const it = S.parCle.get(cle), fav = S.etat.favoris[cle];
+  const h = S.histo.get(S.serveurId + ':' + cle);
+  const A = analyser(it, h, fav);
+  const nom = (it && it.name) || (fav && fav.nom) || '#' + cle;
+  const statut = h || A.statut === 'vide' || A.statut === 'cible' ? A.statut : 'inconnu';
+  const titre = h || A.statut === 'vide' || A.statut === 'cible' ? A.titre : "Lecture de l'historique…";
+  const f = $('#fiche');
+  const defilement = f.scrollTop;
+  f.innerHTML = `
+    <div class="fiche-haut">${icone(it, cle)}
+      <div><h2>${esc(nom)}</h2><div class="c">${esc(categorie(it))}${it && it.a_fr && it.name_en ? ' <span class="en" lang="en">(' + esc(it.name_en) + ')</span>' : ''}</div></div>
+      <div class="actions">${boutonEtoile(cle, nom)}<button class="fermer" type="button" id="fermer-fiche" aria-label="Fermer la fiche">×</button></div>
+    </div>
+    <div class="gros-prix"><span class="v">${A.prix != null ? kinah(A.prix) : '—'}</span><span class="u">Kinah</span></div>
+    <div class="meta">${it ? `${kinah(it.listings)} annonce${num(it.listings) > 1 ? 's' : ''}, prix relevé ${ilYa(Date.parse(it.captured_at) || S.capture)}` : "Cet item n'est pas listé sur ce serveur."}</div>
+    <div class="verdict ${statut}"><div class="t">${ICONES_STATUT[statut] || ''}<span>${esc(titre)}</span></div>
+      ${h || A.statut === 'vide' ? `<ul>${A.raisons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}</div>
+    <div class="chiffres">
+      <div><div class="l">Médiane 7 jours</div><div class="v">${kinah(A.med7)}</div></div>
+      <div><div class="l">Tendance 3 jours</div><div class="v">${A.pente != null ? pct(A.pente, 1) + ' / jour' : '—'}</div></div>
+      <div title="5 % des relevés du mois étaient plus bas"><div class="l">Bas du mois</div><div class="v">${kinah(A.bas)}</div></div>
+      <div title="5 % des relevés du mois étaient plus hauts"><div class="l">Haut du mois</div><div class="v">${kinah(A.haut)}</div></div>
+    </div>
+    <div class="bloc-titre"><h3>Prix le plus bas</h3>
+      <div class="plages" role="group" aria-label="Période">${[7, 30].map((j) => `<button type="button" data-plage="${j}" aria-pressed="${S.plage === j}">${j} j</button>`).join('')}</div></div>
+    <div class="graph" id="g-prix" data-titre="Prix le plus bas dans le temps"></div>
+    <div class="bloc-titre"><h3>Annonces en vente</h3></div>
+    <div class="graph" id="g-annonces" data-titre="Nombre d'annonces dans le temps"></div>
+    <div class="bloc-titre"><h3>Quand acheter ?</h3></div>
+    <div id="moments"></div>
+    <div class="bloc-titre"><h3>Alerte de prix</h3></div>
+    <form class="form-cible" id="form-cible">
+      <label for="cible">Prévenir quand le prix passe sous</label>
+      <input id="cible" inputmode="numeric" autocomplete="off" placeholder="${A.med7 ? kinah(Math.round(A.med7 * 0.9)) : 'ex. 100 000'}" value="${fav && fav.cible ? kinah(fav.cible) : ''}">
+      <button class="bouton principal" type="submit">${fav && fav.cible ? "Modifier l'alerte" : "Créer l'alerte"}</button>
+      ${fav && fav.cible ? '<button class="bouton" type="button" id="suppr-cible">Retirer</button>' : ''}
+    </form>
+    <p class="liens-ext">
+      <a href="https://aion2.exchange/items/${encodeURIComponent(cle)}" target="_blank" rel="noopener">Prix détaillés sur aion2.exchange</a>
+      ${it && it.slug ? `<a href="https://metabot.gg/fr_FR/aion-2/items/${encodeURIComponent(it.slug)}" target="_blank" rel="noopener">Fiche de l'objet sur MetaBot.GG</a>` : ''}
+    </p>`;
+  f.scrollTop = defilement;
+  const pts = (h && h.pts) || [];
+  if (h && h.erreur) $('#g-prix').innerHTML = `<p class="vide-graph">Historique indisponible : ${esc(h.erreur)}</p>`;
+  else if (!h) $('#g-prix').innerHTML = '<p class="vide-graph">Chargement…</p>';
+  else {
+    const fin = Date.now(), debut = fin - S.plage * 864e5;
+    graphLigne($('#g-prix'), {
+      pts, cle: 'v', couleur: 'var(--kinah-trait)', hauteur: 190, debut, fin,
+      refs: [
+        { v: A.med7, couleur: 'var(--texte-3)', couleurTexte: 'var(--texte-2)', label: 'médiane 7 j' },
+        { v: fav && num(fav.cible), couleur: 'var(--bon)', couleurTexte: 'var(--texte)', label: 'ta cible' },
+      ],
+      bulleTexte: (p) => `${esc(fmtDate(p.t, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}<br><b>${kinah(p.v)}</b> Kinah${p.n != null ? `<br>${kinah(p.n)} annonces` : ''}`,
+    });
+    graphLigne($('#g-annonces'), {
+      pts, cle: 'n', couleur: 'var(--annonces)', hauteur: 100, debut, fin, zero: true,
+      bulleTexte: (p) => `${esc(fmtDate(p.t, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}<br>${kinah(p.n)} annonces`,
+    });
+    rendreMoments(A.moments);
+  }
+  if (!h) $('#g-annonces').innerHTML = '';
+}
+
+function rendreMoments(m) {
+  const el = $('#moments');
+  if (!m) { el.innerHTML = `<p class="vide-graph">Il faut environ une semaine de relevés pour repérer les heures et les jours où cet item est le moins cher.</p>`; return; }
+  const phrases = [];
+  const faible = (b) => b == null || b.moy > -0.015;
+  if (m.heures && m.hMin >= 0) phrases.push(faible(m.heures[m.hMin]) ? "L'heure change peu le prix (moins de 2 % d'écart)." : `Le moins cher vers <strong>${m.hMin} h</strong> (${pct(m.heures[m.hMin].moy, 1)} en moyenne).`);
+  if (m.jours && m.jMin >= 0) phrases.push(faible(m.jours[m.jMin]) ? 'Le jour de la semaine change peu le prix.' : `Le meilleur jour : <strong>${JOURS_LONGS[m.jMin]}</strong> (${pct(m.jours[m.jMin].moy, 1)}).`);
+  el.innerHTML = `<p class="resume-moment">${phrases.join(' ')}</p>
+    ${m.heures ? '<div class="graph" id="g-heures" data-titre="Écart moyen au prix habituel selon l\'heure"></div>' : ''}
+    ${m.jours ? '<div class="graph" id="g-jours" data-titre="Écart moyen au prix habituel selon le jour"></div>' : ''}
+    <div class="cle"><span><i style="background:var(--moins)"></i>moins cher que d'habitude</span><span><i style="background:var(--plus)"></i>plus cher</span></div>`;
+  if (m.heures) graphBarres($('#g-heures'), { valeurs: m.heures, etiquettes: m.heures.map((_, i) => i + ' h'), montrerEtiquette: (i) => i % 3 === 0, imin: m.hMin, nomBucket: (i) => `De ${i} h à ${i + 1} h` });
+  if (m.jours) graphBarres($('#g-jours'), { valeurs: m.jours, etiquettes: JOURS, montrerEtiquette: () => true, imin: m.jMin, nomBucket: (i) => JOURS_LONGS[i].replace('le ', '').replace(/^./, (c) => c.toUpperCase()) });
+}
+
+/* ───────────── Favoris et alertes ───────────── */
+function blocSauvegarde() {
+  return `<div class="sauvegarde"><span>Ta liste et tes alertes sont gardées dans ce navigateur.</span>
+    <button class="bouton" type="button" id="exporter">Enregistrer dans un fichier</button>
+    <label class="bouton" for="importer-fichier">Charger un fichier</label>
+    <input type="file" id="importer-fichier" accept="application/json,.json" hidden></div>`;
+}
+function exporterListe() {
+  const doc = { app: 'marche-aion2', v: 1, favoris: S.etat.favoris, options: S.etat.options };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 1)], { type: 'application/json' }));
+  a.download = 'ma-liste-marche-aion2.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function importerListe(fichier) {
+  try {
+    const doc = JSON.parse(await fichier.text());
+    if (!doc || doc.app !== 'marche-aion2' || typeof doc.favoris !== 'object') throw new Error('format');
+    const avant = Object.keys(S.etat.favoris).length;
+    Object.assign(S.etat.favoris, doc.favoris);
+    if (doc.options) Object.assign(S.etat.options, doc.options);
+    sauver(); majOnglets(); rendreVue(true);
+    toast(`Liste chargée : ${Object.keys(S.etat.favoris).length - avant} item(s) ajouté(s).`);
+  } catch (e) {
+    toast("Ce fichier n'est pas une liste enregistrée depuis cette page.");
+  }
+}
+
+function basculerFavori(cle) {
+  cle = String(cle);
+  if (S.etat.favoris[cle]) { delete S.etat.favoris[cle]; delete S.etat.notifie[cle]; }
+  else {
+    const it = S.parCle.get(cle);
+    S.etat.favoris[cle] = { ajoute: new Date().toISOString(), nom: it && it.name, categorie: categorie(it) };
+  }
+  sauver();
+  majOnglets();
+  document.querySelectorAll(`[data-fav="${CSS.escape(cle)}"]`).forEach((b) => {
+    const on = estFavori(cle);
+    b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '★' : '☆';
+    b.title = on ? 'Retirer de ma liste' : 'Suivre cet item';
+  });
+  if (S.vue === 'liste') vueListe();
+}
+
+function definirCible(cle, valeur) {
+  cle = String(cle);
+  if (!S.etat.favoris[cle]) {
+    const it = S.parCle.get(cle);
+    S.etat.favoris[cle] = { ajoute: new Date().toISOString(), nom: it && it.name, categorie: categorie(it) };
+  }
+  if (valeur) S.etat.favoris[cle].cible = valeur; else delete S.etat.favoris[cle].cible;
+  delete S.etat.notifie[cle];
+  sauver();
+  if (valeur && S.etat.options.notif && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  verifierAlertes();
+  majOnglets();
+  rendreFiche();
+  if (S.vue === 'liste') vueListe();
+}
+
+let audio = null;
+function bip() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    const t = audio.currentTime;
+    [[880, 0], [1320, 0.14]].forEach(([fq, dt]) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = fq; o.type = 'sine';
+      g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(0.18, t + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.22);
+      o.connect(g).connect(audio.destination); o.start(t + dt); o.stop(t + dt + 0.25);
+    });
+  } catch (e) { /* pas de son possible */ }
+}
+function toast(html) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.innerHTML = html;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), 12000);
+}
+function verifierAlertes() {
+  let nb = 0;
+  for (const [cle, fav] of Object.entries(S.etat.favoris)) {
+    const it = S.parCle.get(cle), p = num(it && it.price), cible = num(fav.cible);
+    if (!cible || p == null) continue;
+    if (p <= cible) {
+      nb++;
+      const deja = S.etat.notifie[cle];
+      if (!deja || p < deja.prix * 0.95 || Date.now() - deja.t > 6 * 3600e3) {
+        S.etat.notifie[cle] = { prix: p, t: Date.now() }; sauver();
+        if (S.etat.options.son) bip();
+        toast(`${esc(it.name)} : <b>${kinah(p)}</b> Kinah, sous ta cible (${kinah(cible)}).`);
+        if (S.etat.options.notif && 'Notification' in window && Notification.permission === 'granted') {
+          try { new Notification(`${it.name} : ${kinah(p)} Kinah`, { body: `Sous ta cible de ${kinah(cible)} sur ${serveurActuel().name || 'ton serveur'}.`, tag: 'k' + cle }); } catch (e) { /* refusé */ }
+        }
+      }
+    } else if (S.etat.notifie[cle]) { delete S.etat.notifie[cle]; sauver(); }
+  }
+  document.title = (nb ? `(${nb}) ` : '') + 'Marché ' + (serveurActuel().name || '');
+}
+
+/* ───────────── Boucle de mise à jour ───────────── */
+async function actualiser(force = false) {
+  if (S.chargeEnCours) return;
+  S.chargeEnCours = true;
+  $('#actualiser').disabled = true;
+  majEntete();
+  try {
+    await chargerItems();
+    S.erreur = null;
+  } catch (e) {
+    S.erreur = e.message || String(e);
+  } finally {
+    S.chargeEnCours = false;
+    $('#actualiser').disabled = false;
+    S.prochaine = Date.now() + RAFRAICHIR_MS;
+  }
+  if (force) S.histo.forEach((h) => { h.t = 0; });
+  majEntete(); majOnglets(); rendreVue(false); verifierAlertes();
+  if (S.selection) rendreFiche();
+}
+
+/* ───────────── Événements ───────────── */
+document.addEventListener('click', (ev) => {
+  const fav = ev.target.closest('[data-fav]');
+  if (fav) { ev.stopPropagation(); basculerFavori(fav.dataset.fav); if (S.selection === fav.dataset.fav) rendreFiche(); return; }
+  const vue = ev.target.closest('[data-vue]');
+  if (vue) return changerVue(vue.dataset.vue);
+  const aller = ev.target.closest('[data-vue-aller]');
+  if (aller) return changerVue(aller.dataset.vueAller);
+  if (ev.target.closest('#fermer-fiche') || ev.target.id === 'fond-fiche') return fermerFiche();
+  const plage = ev.target.closest('[data-plage]');
+  if (plage) { S.plage = +plage.dataset.plage; return rendreFiche(); }
+  if (ev.target.closest('#suppr-cible')) return definirCible(S.selection, null);
+  if (ev.target.closest('#exporter')) return exporterListe();
+  const tr = ev.target.closest('tr[data-ouvrir]');
+  if (tr) return ouvrirFiche(tr.dataset.ouvrir);
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && S.selection) return fermerFiche();
+  if (ev.key === '/' && document.activeElement.tagName !== 'INPUT') {
+    ev.preventDefault();
+    if (S.vue !== 'marche') changerVue('marche');
+    const r = $('#recherche'); if (r) r.focus();
+    return;
+  }
+  const tr = ev.target.closest && ev.target.closest('tr[data-ouvrir]');
+  if (tr && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ouvrirFiche(tr.dataset.ouvrir); }
+});
+let minuteurRecherche = null;
+document.addEventListener('input', (ev) => {
+  if (ev.target.id === 'recherche') {
+    S.filtre.q = ev.target.value;
+    clearTimeout(minuteurRecherche);
+    minuteurRecherche = setTimeout(() => vueMarche(false), 120);
+  }
+});
+document.addEventListener('change', (ev) => {
+  const t = ev.target;
+  if (t.id === 'section') { S.filtre.section = t.value; vueMarche(false); }
+  else if (t.id === 'tri') { S.filtre.tri = t.value; vueMarche(false); }
+  else if (t.id === 'choix-serveur') changerServeur(+t.value);
+  else if (t.id === 'importer-fichier' && t.files && t.files[0]) importerListe(t.files[0]);
+  else if (t.dataset && t.dataset.option) {
+    S.etat.options[t.dataset.option] = t.checked; sauver();
+    if (t.dataset.option === 'notif' && t.checked && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    if (t.dataset.option === 'son' && t.checked) bip();
+  }
+});
+document.addEventListener('submit', (ev) => {
+  if (ev.target.id !== 'form-cible') return;
+  ev.preventDefault();
+  const v = parseInt(String($('#cible').value).replace(/\D/g, ''), 10);
+  definirCible(S.selection, v > 0 ? v : null);
+});
+$('#actualiser').addEventListener('click', () => actualiser(true));
+addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { if (S.selection) rendreFiche(); }, 200); });
+
+async function changerServeur(id) {
+  S.serveurId = id; S.etat.serveurId = id; sauver();
+  S.items = []; S.parCle = new Map(); S.capture = null; S.histo.clear();
+  remplirServeurs();
+  fermerFiche();
+  $('#vue').innerHTML = '<p class="chargement">Chargement du marché…</p>';
+  await actualiser(false);
+  rendreVue(true);
+}
+
+/* ───────────── Démarrage ───────────── */
+async function demarrer() {
+  if (location.protocol === 'file:') {
+    document.body.innerHTML = `<div class="app"><div class="vide-etat" style="max-width:640px"><h2>Ouvre le site publié</h2>
+      <p>Cette page lit les prix dans le dossier <code>data/</code> créé par le collecteur. Ouvre l'adresse GitHub Pages du dépôt,
+      ou lance <strong>Apercu local.bat</strong> pour la tester sur ton PC.</p></div></div>`;
+    return;
+  }
+  chargerEtat();
+  S.vue = S.etat.vue || (Object.keys(S.etat.favoris).length ? 'liste' : 'marche');
+  majOnglets();
+  try {
+    await chargerServeurs();
+  } catch (e) {
+    S.erreur = e.message || String(e);
+    majEntete();
+    $('#vue').innerHTML = `<div class="vide-etat"><h2>Pas encore de données</h2><p>${esc(S.erreur)}</p><p>Au tout premier lancement, la collecte prend une dizaine de minutes : reviens un peu plus tard.</p></div>`;
+    $('#actualiser').onclick = () => location.reload();
+    setTimeout(() => location.reload(), 60000);
+    return;
+  }
+  chargerIcones().then(() => rendreVue(false));
+  await actualiser(false);
+  rendreVue(true);
+  setInterval(() => {
+    majEntete();
+    if (!S.chargeEnCours && S.prochaine && Date.now() >= S.prochaine) actualiser(false);
+  }, 1000);
+  document.addEventListener('pointerdown', () => { if (!audio && S.etat.options.son) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* rien */ } } }, { once: true });
+}
+demarrer();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "serveurs": ["Kromede"],
+  "espacement_secondes": 0.35,
+  "reprise_historique_minutes": 15,
+  "noms_max_par_passage": 250,
+  "noms_minutes": 8
+}
