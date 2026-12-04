@@ -1,0 +1,56 @@
+name: Collecte du marché
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"      # toutes les 30 min (GitHub peut décaler de quelques minutes)
+  workflow_dispatch:             # bouton « Run workflow » dans l'onglet Actions
+  push:
+    branches: [main]
+    paths: ["site/**", "collecteur/**", ".github/workflows/**"]
+
+permissions:
+  contents: write                # uniquement pour le petit commit « garder le planning actif »
+  pages: write
+  id-token: write
+
+concurrency:
+  group: collecte-marche
+  cancel-in-progress: false
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.publication.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Collecte des prix et écriture du site
+        run: python collecteur/collecte.py --out _site --precedent "${{ steps.pages.outputs.base_url }}"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: publication
+        uses: actions/deploy-pages@v4
+
+      # GitHub met en pause les tâches planifiées d'un dépôt public sans commit depuis 60 jours.
+      - name: Garder le planning actif
+        run: |
+          dernier=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - dernier )) -gt $(( 50 * 86400 )) ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "Garder la collecte planifiée active"
+            git push
+          fi
