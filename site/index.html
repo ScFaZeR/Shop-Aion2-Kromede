@@ -222,6 +222,7 @@ a { color: var(--focus); }
     <button role="tab" data-vue="liste" aria-selected="false">Ma liste<span class="nb" id="nb-liste"></span></button>
     <button role="tab" data-vue="marche" aria-selected="false">Tout le marché<span class="nb" id="nb-marche"></span></button>
     <button role="tab" data-vue="affaires" aria-selected="false">Bonnes affaires<span class="nb" id="nb-affaires"></span></button>
+    <button role="tab" data-vue="vendre" aria-selected="false">À vendre<span class="nb" id="nb-vendre"></span></button>
   </nav>
   <div class="corps" id="corps">
     <main id="vue"><p class="chargement">Chargement du marché…</p></main>
@@ -503,6 +504,7 @@ function analyser(it, h, fav) {
     const cher = A.ecart >= 0.12 || (A.rang != null && A.rang >= 0.85 && A.ecart >= 0.03);
     A.statut = bon ? 'bon' : cher ? 'cher' : 'normal';
     A.titre = bon ? 'Bon moment pour acheter' : cher ? 'Cher en ce moment : attends si tu peux' : 'Prix dans la normale';
+    if (cher) A.raisons.push("Si tu en as en stock, c'est plutôt le moment de vendre.");
   } else if (refVente && ventes >= 3) {
     const e = prix / refVente - 1;
     A.statut = e <= -0.12 ? 'bon' : e >= 0.15 ? 'cher' : 'normal';
@@ -687,6 +689,8 @@ function majOnglets() {
   $('#nb-marche').textContent = S.items.length ? NB.format(S.items.length) : '';
   const nbAff = affaires().sous.length;
   $('#nb-affaires').textContent = nbAff ? nbAff : '';
+  const nbV = aVendre().haut.length;
+  $('#nb-vendre').textContent = nbV ? nbV : '';
   document.querySelectorAll('.onglets button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.vue === S.vue)));
 }
 
@@ -699,6 +703,7 @@ function changerVue(v) {
 function rendreVue(complet) {
   if (S.vue === 'liste') vueListe();
   else if (S.vue === 'affaires') vueAffaires();
+  else if (S.vue === 'vendre') vueVendre();
   else vueMarche(complet);
 }
 
@@ -850,6 +855,54 @@ function vueAffaires() {
     <h2 class="section-titre">Plus fortes baisses sur 24 h</h2>
     <p class="note">Le prix le plus bas a chuté d'au moins 15 % depuis la veille.</p>
     ${table(baisses, '24 h', 'Variation du prix le plus bas sur environ 24 h')}`;
+}
+
+/* Intéressant à vendre */
+// La mini-courbe 7 jours de items.json (42 tranches de 4 h) en points datés.
+function pointsSpark(it) {
+  const sp = it.spark || [], fin = S.genere || Date.now();
+  const pts = [];
+  sp.forEach((v, i) => { if (v != null && v > 0) pts.push({ t: fin - (sp.length - 1 - i) * 4 * 3600e3, v }); });
+  return pts;
+}
+function penteSpark(it) {
+  const pts = pointsSpark(it).filter((p) => p.t >= (S.genere || Date.now()) - 72 * 3600e3);
+  return pts.length >= 8 ? penteParJour(pts) : null;
+}
+function aVendre() {
+  const haut = [], hausse = [], pics = [];
+  for (const it of S.items) {
+    if (!num(it.price)) continue;
+    const e = (num(it.med7) && it.n7 >= 24) ? it.price / it.med7 - 1 : null;
+    const pente = penteSpark(it), ch = num(it.change_pct);
+    if (e != null && e >= 0.2) haut.push({ it, e, pente });
+    if (pente != null && pente >= 0.02) hausse.push({ it, e: pente, pente });
+    if (ch != null && ch >= 15) pics.push({ it, e: ch / 100, pente });
+  }
+  haut.sort((a, b) => b.e - a.e); hausse.sort((a, b) => b.e - a.e); pics.sort((a, b) => b.e - a.e);
+  return { haut: haut.slice(0, 80), hausse: hausse.slice(0, 60), pics: pics.slice(0, 40) };
+}
+function vueVendre() {
+  const { haut, hausse, pics } = aVendre();
+  const table = (rows, colLabel, colTitre, fmt) => rows.length ? `<table class="tableau">
+    <thead><tr><th></th><th>Item</th><th class="num">Prix le plus bas</th><th class="num" title="${esc(colTitre)}">${colLabel}</th>
+    <th class="num col-moins">Habituel (7 j)</th><th class="num">Annonces</th><th class="col-option">7 jours</th></tr></thead>
+    <tbody>${rows.map(({ it, e }) => { const cle = String(it.item_key); return `<tr data-ouvrir="${esc(cle)}" tabindex="0" class="${S.selection === cle ? 'choisi' : ''}">
+      <td>${boutonEtoile(cle, it.name)}</td><td>${nomCellule(it, cle, categorie(it))}</td>
+      <td class="num prix">${kinah(it.price)}</td><td class="num">${fmt(e)}</td>
+      <td class="num col-moins sec">${it.med7 != null ? kinah(it.med7) : '—'}</td><td class="num">${kinah(it.listings)}</td>
+      <td class="col-option">${sparkline(pointsSpark(it))}</td></tr>`; }).join('')}</tbody></table>`
+    : '<p class="note">Rien pour le moment.</p>';
+  $('#vue').innerHTML = `
+    <h2 class="section-titre">Au-dessus de leur prix habituel</h2>
+    <p class="note">Le prix le plus bas est au moins 20 % au-dessus de sa médiane des 7 derniers jours. Si tu en as, c'est le moment de les mettre en vente : pour partir vite, affiche-toi juste sous le prix le plus bas. Peu d'annonces, c'est souvent pour ça que le prix monte : il peut redescendre dès que d'autres vendeurs arrivent.</p>
+    ${table(haut, 'Écart', 'Écart entre le prix actuel et le prix habituel', (e) => pct(e))}
+    <h2 class="section-titre">En hausse depuis 3 jours</h2>
+    <p class="note">La courbe monte d'au moins 2 % par jour sur les 3 derniers jours. Tu peux attendre un peu pour vendre plus cher, mais une hausse ne dure pas forcément.</p>
+    ${table(hausse, 'Par jour', 'Pente moyenne de la courbe sur 3 jours', (e) => pct(e, 1))}
+    <h2 class="section-titre">Plus fortes hausses sur 24 h</h2>
+    <p class="note">Le prix le plus bas a grimpé d'au moins 15 % depuis la veille.</p>
+    ${table(pics, '24 h', 'Variation du prix le plus bas sur environ 24 h', (e) => pct(e))}`;
 }
 
 /* Fiche d'un item */
